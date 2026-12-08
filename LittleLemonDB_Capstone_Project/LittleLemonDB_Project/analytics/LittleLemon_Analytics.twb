@@ -1,0 +1,110 @@
+<?xml version='1.0' encoding='utf-8' ?>
+<workbook source-build='2024.1.0' source-platform='win' version='18.1' xmlns:user='http://www.tableausoftware.com/xml/user'>
+  <preferences>
+    <preference name='ui.encoding.shelf.height' value='24' />
+  </preferences>
+  <datasources>
+    <datasource caption='Orders (LittleLemon_data)' inline='true' name='federated.littlelemon' version='18.1'>
+      <connection class='federated'>
+        <named-connections>
+          <named-connection caption='LittleLemon_data' name='excel-direct.littlelemon'>
+            <connection class='excel-direct' cleaning='no' compat='no' dataRefreshTime='' filename='LittleLemon_data.xlsx' interpretationMode='0' validate='no' />
+          </named-connection>
+        </named-connections>
+        <relation connection='excel-direct.littlelemon' name='Orders' table='[Orders$]' type='table' />
+      </connection>
+      <column caption='Profit' datatype='real' name='[Calculation_Profit]' role='measure' type='quantitative'>
+        <calculation class='tableau' formula='[Sales] - [Cost]' />
+      </column>
+    </datasource>
+  </datasources>
+  <worksheets>
+    <worksheet name='Sales by Country'>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption='Orders (LittleLemon_data)' name='federated.littlelemon' />
+          </datasources>
+          <datasource-dependencies datasource='federated.littlelemon'>
+            <column datatype='string' name='[Country]' role='dimension' semantic-role='[Country].[ISO3166_2]' type='nominal' />
+            <column datatype='real' name='[Sales]' role='measure' type='quantitative' />
+            <column-instance column='[Country]' derivation='None' name='[none:Country:nk]' pivot='key' type='nominal' />
+            <column-instance column='[Sales]' derivation='Sum' name='[sum:Sales:qk]' pivot='key' type='quantitative' />
+          </datasource-dependencies>
+          <aggregation value='true' />
+        </view>
+        <style />
+        <panes>
+          <pane>
+            <view>
+              <breakdown value='auto' />
+            </view>
+            <mark class='Bar' />
+          </pane>
+        </panes>
+        <rows>[federated.littlelemon].[sum:Sales:qk]</rows>
+        <cols>[federated.littlelemon].[none:Country:nk]</cols>
+      </table>
+    </worksheet>
+    <worksheet name='Profit Chart'>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption='Orders (LittleLemon_data)' name='federated.littlelemon' />
+          </datasources>
+          <datasource-dependencies datasource='federated.littlelemon'>
+            <column datatype='date' name='[Order Date]' role='dimension' type='ordinal' />
+            <column caption='Profit' datatype='real' name='[Calculation_Profit]' role='measure' type='quantitative' />
+            <column-instance column='[Order Date]' derivation='Year' name='[yr:Order Date:ok]' pivot='key' type='ordinal' />
+            <column-instance column='[Calculation_Profit]' derivation='Sum' name='[sum:Calculation_Profit:qk]' pivot='key' type='quantitative' />
+          </datasource-dependencies>
+          <aggregation value='true' />
+        </view>
+        <style />
+        <panes>
+          <pane>
+            <mark class='Line' />
+          </pane>
+        </panes>
+        <rows>[federated.littlelemon].[sum:Calculation_Profit:qk]</rows>
+        <cols>[federated.littlelemon].[yr:Order Date:ok]</cols>
+      </table>
+    </worksheet>
+    <worksheet name='Cuisine Sales'>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption='Orders (LittleLemon_data)' name='federated.littlelemon' />
+          </datasources>
+          <datasource-dependencies datasource='federated.littlelemon'>
+            <column datatype='string' name='[Cuisine Name]' role='dimension' type='nominal' />
+            <column datatype='real' name='[Sales]' role='measure' type='quantitative' />
+            <column-instance column='[Cuisine Name]' derivation='None' name='[none:Cuisine Name:nk]' pivot='key' type='nominal' />
+            <column-instance column='[Sales]' derivation='Sum' name='[sum:Sales:qk]' pivot='key' type='quantitative' />
+          </datasource-dependencies>
+          <aggregation value='true' />
+        </view>
+        <style />
+        <panes>
+          <pane>
+            <mark class='Bar' />
+          </pane>
+        </panes>
+        <rows>[federated.littlelemon].[sum:Sales:qk]</rows>
+        <cols>[federated.littlelemon].[none:Cuisine Name:nk]</cols>
+      </table>
+    </worksheet>
+  </worksheets>
+  <dashboards>
+    <dashboard name='Little Lemon Sales Dashboard'>
+      <size maxheight='800' maxwidth='1200' minheight='800' minwidth='1200' />
+      <zones>
+        <zone h='100000' id='1' type-v2='layout-basic' w='100000' x='0' y='0'>
+          <zone h='50000' id='2' name='Sales by Country' w='50000' x='0' y='0' />
+          <zone h='50000' id='3' name='Profit Chart' w='50000' x='50000' y='0' />
+          <zone h='50000' id='4' name='Cuisine Sales' w='100000' x='0' y='50000' />
+        </zone>
+      </zones>
+    </dashboard>
+  </dashboards>
+</workbook>
